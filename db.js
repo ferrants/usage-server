@@ -50,4 +50,22 @@ export function getUsage(hours = 24) {
   return { ...row, hours };
 }
 
+const topToolsStmt = db.prepare(`
+  SELECT
+    event,
+    COALESCE(SUM(tokens_in), 0) + COALESCE(SUM(tokens_out), 0) AS total_tokens,
+    COALESCE(SUM(tokens_in), 0) AS tokens_in,
+    COALESCE(SUM(tokens_out), 0) AS tokens_out,
+    COUNT(*) AS event_count
+  FROM usage_events
+  WHERE timestamp >= datetime('now', ? || ' hours')
+  GROUP BY event
+  ORDER BY total_tokens DESC
+  LIMIT 5
+`);
+
+export function getTopTools(hours = 24) {
+  return topToolsStmt.all(`-${hours}`);
+}
+
 export default db;
