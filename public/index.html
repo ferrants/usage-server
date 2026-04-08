@@ -113,6 +113,89 @@
       font-size: 0.8rem;
       color: #4a4a6a;
     }
+
+    .ranked-section {
+      margin-top: 2.5rem;
+      text-align: left;
+    }
+
+    .toggle-wrap {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 1.25rem;
+    }
+
+    .toggle-btn {
+      background: #16213e;
+      color: #6a6a8a;
+      border: 1px solid #2a2a4a;
+      padding: 0.4rem 1.2rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .toggle-btn:first-child { border-radius: 6px 0 0 6px; }
+    .toggle-btn:last-child { border-radius: 0 6px 6px 0; }
+
+    .toggle-btn.active {
+      background: #533483;
+      color: #e0e0e0;
+      border-color: #533483;
+    }
+
+    .session-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      background: #16213e;
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+      align-items: center;
+    }
+
+    .session-info {
+      min-width: 0;
+    }
+
+    .session-prompt {
+      font-size: 0.8rem;
+      color: #c0c0d0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .session-meta {
+      font-size: 0.7rem;
+      color: #6a6a8a;
+      margin-top: 0.25rem;
+    }
+
+    .session-tokens {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .session-bar-wrap {
+      height: 4px;
+      background: #0d1b36;
+      border-radius: 2px;
+      margin-top: 0.35rem;
+      overflow: hidden;
+    }
+
+    .session-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0f3460, #533483);
+      border-radius: 2px;
+      transition: width 0.6s ease;
+    }
   </style>
 </head>
 <body>
@@ -127,6 +210,13 @@
     <div class="legend">
       <span><span class="dot-in"></span> tokens in</span>
       <span><span class="dot-out"></span> tokens out</span>
+    </div>
+    <div class="ranked-section">
+      <div class="toggle-wrap">
+        <button class="toggle-btn active" id="btn-tools" onclick="switchView('tools')">Tools</button>
+        <button class="toggle-btn" id="btn-sessions" onclick="switchView('sessions')">Sessions</button>
+      </div>
+      <div id="ranked-list"></div>
     </div>
     <div class="meta" id="meta"></div>
   </div>
@@ -161,8 +251,65 @@
       }
     }
 
+    let currentView = "tools";
+
+    function switchView(view) {
+      currentView = view;
+      document.getElementById("btn-tools").classList.toggle("active", view === "tools");
+      document.getElementById("btn-sessions").classList.toggle("active", view === "sessions");
+      refreshRanked();
+    }
+
+    async function refreshRanked() {
+      const container = document.getElementById("ranked-list");
+      try {
+        if (currentView === "tools") {
+          const res = await fetch("/api/top-tools?hours=24");
+          const tools = await res.json();
+          if (!tools.length) { container.innerHTML = '<div style="text-align:center;color:#4a4a6a">No tool data</div>'; return; }
+          const max = tools[0].total_tokens;
+          container.innerHTML = tools.map(t => {
+            const pct = ((t.total_tokens / max) * 100).toFixed(1);
+            return `<div class="session-row">
+              <div class="session-info">
+                <div class="session-prompt">${t.tool_name}</div>
+                <div class="session-meta">${fmt(t.event_count)} calls</div>
+                <div class="session-bar-wrap"><div class="session-bar-fill" style="width:${pct}%"></div></div>
+              </div>
+              <div class="session-tokens">${fmt(t.total_tokens)}</div>
+            </div>`;
+          }).join("");
+        } else {
+          const res = await fetch("/api/top-sessions?limit=10");
+          const sessions = await res.json();
+          if (!sessions.length) { container.innerHTML = '<div style="text-align:center;color:#4a4a6a">No session data</div>'; return; }
+          const max = sessions[0].total_tokens;
+          container.innerHTML = sessions.map(s => {
+            const pct = ((s.total_tokens / max) * 100).toFixed(1);
+            const dur = s.duration_minutes < 60
+              ? s.duration_minutes + "m"
+              : Math.floor(s.duration_minutes / 60) + "h " + (s.duration_minutes % 60) + "m";
+            const date = new Date(s.start_time).toLocaleDateString();
+            const prompt = s.first_prompt || "No prompt";
+            return `<div class="session-row">
+              <div class="session-info">
+                <div class="session-prompt" title="${prompt.replace(/"/g, '&quot;')}">${prompt.replace(/</g, '&lt;')}</div>
+                <div class="session-meta">${s.project} &middot; ${dur} &middot; ${date}</div>
+                <div class="session-bar-wrap"><div class="session-bar-fill" style="width:${pct}%"></div></div>
+              </div>
+              <div class="session-tokens">${fmt(s.total_tokens)}</div>
+            </div>`;
+          }).join("");
+        }
+      } catch (e) {
+        container.innerHTML = '<div style="text-align:center;color:#4a4a6a">Error loading data</div>';
+      }
+    }
+
     refresh();
+    refreshRanked();
     setInterval(refresh, 30000);
+    setInterval(refreshRanked, 30000);
   </script>
 </body>
 </html>
