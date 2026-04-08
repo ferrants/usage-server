@@ -1,0 +1,53 @@
+import Database from "better-sqlite3";
+
+const db = new Database("usage.db");
+
+db.pragma("journal_mode = WAL");
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS usage_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    session_id TEXT NOT NULL,
+    tokens_in INTEGER NOT NULL DEFAULT 0,
+    tokens_out INTEGER NOT NULL DEFAULT 0,
+    model TEXT,
+    event TEXT NOT NULL,
+    timestamp TEXT NOT NULL,
+    created_at TEXT DEFAULT (datetime('now'))
+  );
+  CREATE INDEX IF NOT EXISTS idx_usage_timestamp ON usage_events(timestamp);
+`);
+
+const insertStmt = db.prepare(`
+  INSERT INTO usage_events (session_id, tokens_in, tokens_out, model, event, timestamp)
+  VALUES (@session_id, @tokens_in, @tokens_out, @model, @event, @timestamp)
+`);
+
+export function insertEvent(data) {
+  const result = insertStmt.run({
+    session_id: data.session_id,
+    tokens_in: data.tokens_in ?? 0,
+    tokens_out: data.tokens_out ?? 0,
+    model: data.model ?? null,
+    event: data.event,
+    timestamp: data.timestamp ?? new Date().toISOString(),
+  });
+  return result.lastInsertRowid;
+}
+
+const usageStmt = db.prepare(`
+  SELECT
+    COALESCE(SUM(tokens_in), 0) AS total_tokens_in,
+    COALESCE(SUM(tokens_out), 0) AS total_tokens_out,
+    COALESCE(SUM(tokens_in), 0) + COALESCE(SUM(tokens_out), 0) AS total_tokens,
+    COUNT(*) AS event_count
+  FROM usage_events
+  WHERE timestamp >= datetime('now', ? || ' hours')
+`);
+
+export function getUsage(hours = 24) {
+  const row = usageStmt.get(`-${hours}`);
+  return { ...row, hours };
+}
+
+export default db;
