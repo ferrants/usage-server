@@ -2,7 +2,7 @@ import express from "express";
 import { insertEvent, getUsage } from "./db.js";
 
 const app = express();
-const PORT = 3456;
+const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3456;
 
 app.use(express.json());
 app.use(express.static("public"));
