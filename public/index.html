@@ -225,6 +225,7 @@
 
   <script>
     let selectedHours = 24;
+    let refreshVersion = 0;
 
     function escapeHtml(s) {
       const d = document.createElement('div');
@@ -239,7 +240,9 @@
     async function refresh() {
       try {
         const hours = selectedHours;
+        const version = ++refreshVersion;
         const res = await fetch("/api/usage?hours=" + hours);
+        if (version !== refreshVersion) return;
         const data = await res.json();
 
         document.getElementById("total").textContent = fmt(data.total_tokens);
@@ -259,6 +262,7 @@
           fmt(data.event_count) + " events \u00b7 refreshes every 30s";
 
         const toolsRes = await fetch("/api/top-tools?hours=" + hours);
+        if (version !== refreshVersion) return;
         const tools = await toolsRes.json();
         const list = document.getElementById("top-tools-list");
         if (tools.length === 0) {
