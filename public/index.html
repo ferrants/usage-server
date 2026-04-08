@@ -238,9 +238,9 @@
     }
 
     async function refresh() {
+      const hours = selectedHours;
+      const version = ++refreshVersion;
       try {
-        const hours = selectedHours;
-        const version = ++refreshVersion;
         const res = await fetch("/api/usage?hours=" + hours);
         const data = await res.json();
         if (version !== refreshVersion) return;
@@ -280,7 +280,9 @@
           `).join("");
         }
       } catch (e) {
-        document.getElementById("meta").textContent = "error fetching data";
+        if (version === refreshVersion) {
+          document.getElementById("meta").textContent = "error fetching data";
+        }
       }
     }
 
