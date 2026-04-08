@@ -133,6 +133,7 @@
 
     .toggle-btn:first-child { border-radius: 6px 0 0 6px; }
     .toggle-btn:last-child { border-radius: 0 6px 6px 0; }
+    .toggle-btn:not(:first-child):not(:last-child) { border-radius: 0; }
 
     .toggle-btn.active {
       background: #533483;
@@ -249,6 +250,7 @@
     <div class="ranked-section">
       <div class="toggle-wrap">
         <button class="toggle-btn active" id="btn-tools" onclick="switchView('tools')">Tools</button>
+        <button class="toggle-btn" id="btn-skills" onclick="switchView('skills')">Skills</button>
         <button class="toggle-btn" id="btn-sessions" onclick="switchView('sessions')">Sessions</button>
       </div>
       <div id="ranked-list"></div>
@@ -293,6 +295,7 @@
     function switchView(view) {
       currentView = view;
       document.getElementById("btn-tools").classList.toggle("active", view === "tools");
+      document.getElementById("btn-skills").classList.toggle("active", view === "skills");
       document.getElementById("btn-sessions").classList.toggle("active", view === "sessions");
       refreshRanked();
     }
@@ -314,6 +317,22 @@
                 <div class="session-bar-wrap"><div class="session-bar-fill" style="width:${pct}%"></div></div>
               </div>
               <div class="session-tokens">${fmt(t.total_tokens)}</div>
+            </div>`;
+          }).join("");
+        } else if (currentView === "skills") {
+          const res = await fetch("/api/top-skills?hours=" + selectedHours);
+          const skills = await res.json();
+          if (!skills.length) { container.innerHTML = '<div style="text-align:center;color:#4a4a6a">No skill data</div>'; return; }
+          const max = skills[0].total_tokens;
+          container.innerHTML = skills.map(s => {
+            const pct = ((s.total_tokens / max) * 100).toFixed(1);
+            return `<div class="session-row">
+              <div class="session-info">
+                <div class="session-prompt">${s.skill_name}</div>
+                <div class="session-meta">${fmt(s.event_count)} calls</div>
+                <div class="session-bar-wrap"><div class="session-bar-fill" style="width:${pct}%"></div></div>
+              </div>
+              <div class="session-tokens">${fmt(s.total_tokens)}</div>
             </div>`;
           }).join("");
         } else {

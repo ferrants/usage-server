@@ -19,9 +19,16 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_usage_timestamp ON usage_events(timestamp);
 `);
 
+// Idempotent migration: add skill_name column if it doesn't exist yet
+try {
+  db.exec(`ALTER TABLE usage_events ADD COLUMN skill_name TEXT`);
+} catch (_) {
+  // Column already exists — ignore
+}
+
 const insertStmt = db.prepare(`
-  INSERT INTO usage_events (session_id, tokens_in, tokens_out, model, event, tool_name, timestamp)
-  VALUES (@session_id, @tokens_in, @tokens_out, @model, @event, @tool_name, @timestamp)
+  INSERT INTO usage_events (session_id, tokens_in, tokens_out, model, event, tool_name, skill_name, timestamp)
+  VALUES (@session_id, @tokens_in, @tokens_out, @model, @event, @tool_name, @skill_name, @timestamp)
 `);
 
 export function insertEvent(data) {
@@ -32,6 +39,7 @@ export function insertEvent(data) {
     model: data.model ?? null,
     event: data.event,
     tool_name: data.tool_name ?? null,
+    skill_name: data.skill_name ?? null,
     timestamp: data.timestamp ?? new Date().toISOString(),
   });
   return result.lastInsertRowid;
@@ -69,6 +77,25 @@ const topToolsStmt = db.prepare(`
 
 export function getTopTools(hours = 24) {
   return topToolsStmt.all(`-${hours}`);
+}
+
+const topSkillsStmt = db.prepare(`
+  SELECT
+    skill_name,
+    COALESCE(SUM(tokens_in), 0) AS tokens_in,
+    COALESCE(SUM(tokens_out), 0) AS tokens_out,
+    COALESCE(SUM(tokens_in), 0) + COALESCE(SUM(tokens_out), 0) AS total_tokens,
+    COUNT(*) AS event_count
+  FROM usage_events
+  WHERE skill_name IS NOT NULL
+    AND timestamp >= datetime('now', ? || ' hours')
+  GROUP BY skill_name
+  ORDER BY total_tokens DESC
+  LIMIT 10
+`);
+
+export function getTopSkills(hours = 24) {
+  return topSkillsStmt.all(`-${hours}`);
 }
 
 export default db;

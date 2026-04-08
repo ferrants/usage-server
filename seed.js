@@ -3,6 +3,7 @@ import { insertEvent } from "./db.js";
 const models = ["claude-sonnet-4-6", "claude-opus-4-6", "claude-haiku-4-5-20251001"];
 const events = ["tool_use", "tool_use", "tool_use", "tool_use", "stop"];
 const toolNames = ["Read", "Edit", "Write", "Bash", "Grep", "Glob", "WebSearch", "WebFetch"];
+const skillNames = ["commit-helper", "code-reviewer", "chrome-devtools", "use-docs", "simplify"];
 const sessions = [
   { id: "sess_a1b2c3", name: "fix-auth-bug" },
   { id: "sess_d4e5f6", name: "add-dashboard-charts" },
@@ -31,6 +32,7 @@ for (let i = 0; i < 500; i++) {
 
   const ev = pick(events);
   const session = pick(sessions);
+  const isSkill = ev === "tool_use" && Math.random() < 0.15;
   insertEvent({
     session_id: session.id,
     session_name: session.name,
@@ -39,7 +41,8 @@ for (let i = 0; i < 500; i++) {
     model: pick(models),
     event: ev,
     timestamp,
-    tool_name: ev === "tool_use" ? pick(toolNames) : null,
+    tool_name: ev === "tool_use" ? (isSkill ? "Skill" : pick(toolNames)) : null,
+    skill_name: isSkill ? pick(skillNames) : null,
   });
 }
 

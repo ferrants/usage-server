@@ -2,7 +2,7 @@ import express from "express";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { homedir } from "node:os";
-import { insertEvent, getUsage, getTopTools } from "./db.js";
+import { insertEvent, getUsage, getTopTools, getTopSkills } from "./db.js";
 
 const app = express();
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3456;
@@ -11,14 +11,22 @@ const SESSION_META_DIR = join(homedir(), ".claude", "usage-data", "session-meta"
 app.use(express.json());
 app.use(express.static("public"));
 
+// Request logging
+app.use((req, res, next) => {
+  console.log(`${req.method} ${req.url}`);
+  next();
+});
+
 app.post("/api/usage", (req, res) => {
-  const { session_id, tokens_in, tokens_out, model, event, timestamp } = req.body;
+  const { session_id, tokens_in, tokens_out, model, event, tool_name, skill_name, timestamp } = req.body;
+
+  console.log(`  -> session_id=${session_id} event=${event} tool_name=${tool_name || "-"} skill_name=${skill_name || "-"}`);
 
   if (!session_id || !event) {
     return res.status(400).json({ error: "session_id and event are required" });
   }
 
-  const id = insertEvent({ session_id, tokens_in, tokens_out, model, event, timestamp });
+  const id = insertEvent({ session_id, tokens_in, tokens_out, model, event, tool_name, skill_name, timestamp });
   res.status(201).json({ id: Number(id) });
 });
 
@@ -31,6 +39,11 @@ app.get("/api/usage", (req, res) => {
 app.get("/api/top-tools", (req, res) => {
   const hours = parseInt(req.query.hours, 10) || 24;
   res.json(getTopTools(hours));
+});
+
+app.get("/api/top-skills", (req, res) => {
+  const hours = parseInt(req.query.hours, 10) || 24;
+  res.json(getTopSkills(hours));
 });
 
 app.get("/api/top-sessions", async (req, res) => {
