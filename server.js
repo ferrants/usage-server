@@ -1,8 +1,12 @@
 import express from "express";
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { homedir } from "node:os";
 import { insertEvent, getUsage, getTopTools } from "./db.js";
 
 const app = express();
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3456;
+const SESSION_META_DIR = join(homedir(), ".claude", "usage-data", "session-meta");
 
 app.use(express.json());
 app.use(express.static("public"));
@@ -27,6 +31,38 @@ app.get("/api/usage", (req, res) => {
 app.get("/api/top-tools", (req, res) => {
   const hours = parseInt(req.query.hours, 10) || 24;
   res.json(getTopTools(hours));
+});
+
+app.get("/api/top-sessions", async (req, res) => {
+  const limit = Math.min(parseInt(req.query.limit, 10) || 10, 50);
+  try {
+    const files = await readdir(SESSION_META_DIR);
+    const sessions = [];
+    await Promise.all(
+      files.filter(f => f.endsWith(".json")).map(async (f) => {
+        try {
+          const raw = await readFile(join(SESSION_META_DIR, f), "utf8");
+          const s = JSON.parse(raw);
+          const total = (s.input_tokens || 0) + (s.output_tokens || 0);
+          if (total === 0) return;
+          sessions.push({
+            session_id: s.session_id,
+            project: s.project_path?.split("/").pop() || "unknown",
+            input_tokens: s.input_tokens || 0,
+            output_tokens: s.output_tokens || 0,
+            total_tokens: total,
+            duration_minutes: s.duration_minutes || 0,
+            start_time: s.start_time,
+            first_prompt: (s.first_prompt || "").slice(0, 120),
+          });
+        } catch {}
+      })
+    );
+    sessions.sort((a, b) => b.total_tokens - a.total_tokens);
+    res.json(sessions.slice(0, limit));
+  } catch (e) {
+    res.status(500).json({ error: "Could not read session metadata" });
+  }
 });
 
 app.listen(PORT, () => {

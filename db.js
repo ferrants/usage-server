@@ -12,6 +12,7 @@ db.exec(`
     tokens_out INTEGER NOT NULL DEFAULT 0,
     model TEXT,
     event TEXT NOT NULL,
+    tool_name TEXT,
     timestamp TEXT NOT NULL,
     created_at TEXT DEFAULT (datetime('now'))
   );
@@ -19,8 +20,8 @@ db.exec(`
 `);
 
 const insertStmt = db.prepare(`
-  INSERT INTO usage_events (session_id, tokens_in, tokens_out, model, event, timestamp)
-  VALUES (@session_id, @tokens_in, @tokens_out, @model, @event, @timestamp)
+  INSERT INTO usage_events (session_id, tokens_in, tokens_out, model, event, tool_name, timestamp)
+  VALUES (@session_id, @tokens_in, @tokens_out, @model, @event, @tool_name, @timestamp)
 `);
 
 export function insertEvent(data) {
@@ -30,6 +31,7 @@ export function insertEvent(data) {
     tokens_out: data.tokens_out ?? 0,
     model: data.model ?? null,
     event: data.event,
+    tool_name: data.tool_name ?? null,
     timestamp: data.timestamp ?? new Date().toISOString(),
   });
   return result.lastInsertRowid;
@@ -52,16 +54,17 @@ export function getUsage(hours = 24) {
 
 const topToolsStmt = db.prepare(`
   SELECT
-    event,
-    COALESCE(SUM(tokens_in), 0) + COALESCE(SUM(tokens_out), 0) AS total_tokens,
+    tool_name,
     COALESCE(SUM(tokens_in), 0) AS tokens_in,
     COALESCE(SUM(tokens_out), 0) AS tokens_out,
+    COALESCE(SUM(tokens_in), 0) + COALESCE(SUM(tokens_out), 0) AS total_tokens,
     COUNT(*) AS event_count
   FROM usage_events
-  WHERE timestamp >= datetime('now', ? || ' hours')
-  GROUP BY event
+  WHERE tool_name IS NOT NULL
+    AND timestamp >= datetime('now', ? || ' hours')
+  GROUP BY tool_name
   ORDER BY total_tokens DESC
-  LIMIT 5
+  LIMIT 10
 `);
 
 export function getTopTools(hours = 24) {

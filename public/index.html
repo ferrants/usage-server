@@ -5,55 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Token Usage Dashboard</title>
   <style>
-    :root {
-      --bg: #1a1a2e;
-      --text: #e0e0e0;
-      --text-muted: #8888aa;
-      --text-dim: #6a6a8a;
-      --text-faint: #4a4a6a;
-      --total-color: #ffffff;
-      --track-bg: #16213e;
-      --bar-in-bg: #0f3460;
-      --bar-in-text: #7eb8da;
-      --bar-out-bg: #533483;
-      --bar-out-text: #c8a8e9;
-      --btn-bg: #16213e;
-      --btn-active-bg: #0f3460;
-      --btn-active-text: #7eb8da;
-      --gradient-start: #0f3460;
-      --gradient-end: #533483;
-    }
-
-    [data-theme="light"] {
-      --bg: #f0f0f5;
-      --text: #2a2a3a;
-      --text-muted: #666688;
-      --text-dim: #8888a0;
-      --text-faint: #9999b0;
-      --total-color: #1a1a2e;
-      --track-bg: #d8d8e8;
-      --bar-in-bg: #4a7fbf;
-      --bar-in-text: #ffffff;
-      --bar-out-bg: #8b5fbf;
-      --bar-out-text: #ffffff;
-      --btn-bg: #d8d8e8;
-      --btn-active-bg: #4a7fbf;
-      --btn-active-text: #ffffff;
-      --gradient-start: #4a7fbf;
-      --gradient-end: #8b5fbf;
-    }
-
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      background: var(--bg);
-      color: var(--text);
+      background: #1a1a2e;
+      color: #e0e0e0;
       font-family: "SF Mono", "Fira Code", "Cascadia Code", monospace;
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
-      transition: background 0.3s ease, color 0.3s ease;
     }
 
     .dashboard {
@@ -63,30 +24,10 @@
       padding: 2rem;
     }
 
-    .theme-toggle {
-      position: fixed;
-      top: 1rem;
-      right: 1rem;
-      background: var(--btn-bg);
-      color: var(--text-muted);
-      border: 1px solid transparent;
-      border-radius: 20px;
-      padding: 0.4rem 0.8rem;
-      font-family: inherit;
-      font-size: 1rem;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      line-height: 1;
-    }
-
-    .theme-toggle:hover {
-      color: var(--btn-active-text);
-    }
-
     h1 {
       font-size: 1.4rem;
       font-weight: 400;
-      color: var(--text-muted);
+      color: #8888aa;
       margin-bottom: 2rem;
       letter-spacing: 0.05em;
     }
@@ -94,21 +35,21 @@
     .total {
       font-size: 5rem;
       font-weight: 700;
-      color: var(--total-color);
+      color: #ffffff;
       margin-bottom: 0.25rem;
       line-height: 1;
     }
 
     .total-label {
       font-size: 0.9rem;
-      color: var(--text-dim);
+      color: #6a6a8a;
       margin-bottom: 2.5rem;
     }
 
     .bar-container {
       width: 100%;
       height: 48px;
-      background: var(--track-bg);
+      background: #16213e;
       border-radius: 8px;
       overflow: hidden;
       display: flex;
@@ -116,25 +57,25 @@
     }
 
     .bar-in {
-      background: var(--bar-in-bg);
+      background: #0f3460;
       height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 0.8rem;
-      color: var(--bar-in-text);
+      color: #7eb8da;
       transition: width 0.6s ease;
       min-width: 60px;
     }
 
     .bar-out {
-      background: var(--bar-out-bg);
+      background: #533483;
       height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 0.8rem;
-      color: var(--bar-out-text);
+      color: #c8a8e9;
       transition: width 0.6s ease;
       min-width: 60px;
     }
@@ -144,7 +85,7 @@
       justify-content: center;
       gap: 2rem;
       font-size: 0.85rem;
-      color: var(--text-muted);
+      color: #8888aa;
     }
 
     .legend span {
@@ -155,104 +96,105 @@
 
     .dot-in {
       width: 10px; height: 10px;
-      background: var(--bar-in-bg);
+      background: #0f3460;
       border-radius: 50%;
       display: inline-block;
     }
 
     .dot-out {
       width: 10px; height: 10px;
-      background: var(--bar-out-bg);
+      background: #533483;
       border-radius: 50%;
       display: inline-block;
     }
 
-    .top-tools {
+    .ranked-section {
       margin-top: 2.5rem;
       text-align: left;
     }
 
-    .top-tools h2 {
-      font-size: 1.1rem;
-      font-weight: 400;
-      color: var(--text-muted);
-      letter-spacing: 0.05em;
-      margin-bottom: 1rem;
-      text-align: center;
-    }
-
-    .tool-row {
+    .toggle-wrap {
       display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      margin-bottom: 0.6rem;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 1.25rem;
     }
 
-    .tool-name {
-      width: 80px;
+    .toggle-btn {
+      background: #16213e;
+      color: #6a6a8a;
+      border: 1px solid #2a2a4a;
+      padding: 0.4rem 1.2rem;
+      font-family: inherit;
       font-size: 0.85rem;
-      color: var(--text-muted);
-      text-align: right;
-      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 0.2s;
     }
 
-    .tool-bar-track {
-      flex: 1;
-      height: 24px;
-      background: var(--track-bg);
-      border-radius: 4px;
+    .toggle-btn:first-child { border-radius: 6px 0 0 6px; }
+    .toggle-btn:last-child { border-radius: 0 6px 6px 0; }
+
+    .toggle-btn.active {
+      background: #533483;
+      color: #e0e0e0;
+      border-color: #533483;
+    }
+
+    .session-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      background: #16213e;
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+      align-items: center;
+    }
+
+    .session-info {
+      min-width: 0;
+    }
+
+    .session-prompt {
+      font-size: 0.8rem;
+      color: #c0c0d0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .session-meta {
+      font-size: 0.7rem;
+      color: #6a6a8a;
+      margin-top: 0.25rem;
+    }
+
+    .session-tokens {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .session-bar-wrap {
+      height: 4px;
+      background: #0d1b36;
+      border-radius: 2px;
+      margin-top: 0.35rem;
       overflow: hidden;
     }
 
-    .tool-bar-fill {
+    .session-bar-fill {
       height: 100%;
-      background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
-      border-radius: 4px;
+      background: linear-gradient(90deg, #0f3460, #533483);
+      border-radius: 2px;
       transition: width 0.6s ease;
-      min-width: 2px;
-    }
-
-    .tool-tokens {
-      width: 100px;
-      font-size: 0.85rem;
-      color: var(--text);
-      text-align: right;
-      flex-shrink: 0;
     }
 
     .meta {
       margin-top: 2.5rem;
       font-size: 0.8rem;
-      color: var(--text-faint);
-    }
-
-    .time-range {
-      display: flex;
-      justify-content: center;
-      gap: 0.5rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .time-range button {
-      background: var(--btn-bg);
-      color: var(--text-muted);
-      border: 1px solid transparent;
-      border-radius: 20px;
-      padding: 0.4rem 1.1rem;
-      font-family: inherit;
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .time-range button:hover {
-      color: var(--btn-active-text);
-    }
-
-    .time-range button.active {
-      background: var(--btn-active-bg);
-      color: var(--btn-active-text);
-      border-color: var(--btn-active-text);
+      color: #4a4a6a;
     }
 
     .time-range {
@@ -286,7 +228,6 @@
   </style>
 </head>
 <body>
-  <button class="theme-toggle" id="theme-toggle" title="Toggle theme">&#9790;</button>
   <div class="dashboard">
     <div class="time-range">
       <button data-hours="1" data-label="Last 1 Hour">1h</button>
@@ -295,70 +236,37 @@
       <button data-hours="168" data-label="Last 7 Days">7d</button>
     </div>
     <h1 id="heading">Token Usage &mdash; Last 24 Hours</h1>
-    <div class="total" id="total">&mdash;</div>
+    <div class="total" id="total">—</div>
     <div class="total-label">total tokens</div>
     <div class="bar-container">
-      <div class="bar-in" id="bar-in" style="width:50%">&mdash;</div>
-      <div class="bar-out" id="bar-out" style="width:50%">&mdash;</div>
+      <div class="bar-in" id="bar-in" style="width:50%">—</div>
+      <div class="bar-out" id="bar-out" style="width:50%">—</div>
     </div>
     <div class="legend">
       <span><span class="dot-in"></span> tokens in</span>
       <span><span class="dot-out"></span> tokens out</span>
     </div>
-    <div class="top-tools" id="top-tools">
-      <h2>Top Tools</h2>
-      <div id="top-tools-list"></div>
+    <div class="ranked-section">
+      <div class="toggle-wrap">
+        <button class="toggle-btn active" id="btn-tools" onclick="switchView('tools')">Tools</button>
+        <button class="toggle-btn" id="btn-sessions" onclick="switchView('sessions')">Sessions</button>
+      </div>
+      <div id="ranked-list"></div>
     </div>
     <div class="meta" id="meta"></div>
   </div>
 
   <script>
     let selectedHours = 24;
-    let refreshVersion = 0;
-
-    // Theme toggle
-    const toggle = document.getElementById("theme-toggle");
-    const saved = localStorage.getItem("theme");
-    if (saved) {
-      document.documentElement.setAttribute("data-theme", saved);
-    }
-    updateToggleIcon();
-
-    toggle.addEventListener("click", () => {
-      const current = document.documentElement.getAttribute("data-theme");
-      const next = current === "light" ? "dark" : "light";
-      if (next === "dark") {
-        document.documentElement.removeAttribute("data-theme");
-      } else {
-        document.documentElement.setAttribute("data-theme", next);
-      }
-      localStorage.setItem("theme", next);
-      updateToggleIcon();
-    });
-
-    function updateToggleIcon() {
-      const isLight = document.documentElement.getAttribute("data-theme") === "light";
-      toggle.innerHTML = isLight ? "&#9728;" : "&#9790;";
-      toggle.title = isLight ? "Switch to dark mode" : "Switch to light mode";
-    }
-
-    function escapeHtml(s) {
-      const d = document.createElement('div');
-      d.textContent = s;
-      return d.innerHTML;
-    }
 
     function fmt(n) {
       return Number(n).toLocaleString();
     }
 
     async function refresh() {
-      const hours = selectedHours;
-      const version = ++refreshVersion;
       try {
-        const res = await fetch("/api/usage?hours=" + hours);
+        const res = await fetch("/api/usage?hours=" + selectedHours);
         const data = await res.json();
-        if (version !== refreshVersion) return;
 
         document.getElementById("total").textContent = fmt(data.total_tokens);
 
@@ -375,29 +283,63 @@
 
         document.getElementById("meta").textContent =
           fmt(data.event_count) + " events \u00b7 refreshes every 30s";
+      } catch (e) {
+        document.getElementById("meta").textContent = "error fetching data";
+      }
+    }
 
-        const toolsRes = await fetch("/api/top-tools?hours=" + hours);
-        const tools = await toolsRes.json();
-        if (version !== refreshVersion) return;
-        const list = document.getElementById("top-tools-list");
-        if (tools.length === 0) {
-          list.innerHTML = '<div style="text-align:center;color:var(--text-faint);font-size:0.85rem;">No tool data yet</div>';
-        } else {
-          const maxTokens = tools[0].total_tokens || 1;
-          list.innerHTML = tools.map(t => `
-            <div class="tool-row">
-              <span class="tool-name">${escapeHtml(t.event)}</span>
-              <div class="tool-bar-track">
-                <div class="tool-bar-fill" style="width:${((t.total_tokens / maxTokens) * 100).toFixed(1)}%"></div>
+    let currentView = "tools";
+
+    function switchView(view) {
+      currentView = view;
+      document.getElementById("btn-tools").classList.toggle("active", view === "tools");
+      document.getElementById("btn-sessions").classList.toggle("active", view === "sessions");
+      refreshRanked();
+    }
+
+    async function refreshRanked() {
+      const container = document.getElementById("ranked-list");
+      try {
+        if (currentView === "tools") {
+          const res = await fetch("/api/top-tools?hours=" + selectedHours);
+          const tools = await res.json();
+          if (!tools.length) { container.innerHTML = '<div style="text-align:center;color:#4a4a6a">No tool data</div>'; return; }
+          const max = tools[0].total_tokens;
+          container.innerHTML = tools.map(t => {
+            const pct = ((t.total_tokens / max) * 100).toFixed(1);
+            return `<div class="session-row">
+              <div class="session-info">
+                <div class="session-prompt">${t.tool_name}</div>
+                <div class="session-meta">${fmt(t.event_count)} calls</div>
+                <div class="session-bar-wrap"><div class="session-bar-fill" style="width:${pct}%"></div></div>
               </div>
-              <span class="tool-tokens">${fmt(t.total_tokens)}</span>
-            </div>
-          `).join("");
+              <div class="session-tokens">${fmt(t.total_tokens)}</div>
+            </div>`;
+          }).join("");
+        } else {
+          const res = await fetch("/api/top-sessions?limit=10");
+          const sessions = await res.json();
+          if (!sessions.length) { container.innerHTML = '<div style="text-align:center;color:#4a4a6a">No session data</div>'; return; }
+          const max = sessions[0].total_tokens;
+          container.innerHTML = sessions.map(s => {
+            const pct = ((s.total_tokens / max) * 100).toFixed(1);
+            const dur = s.duration_minutes < 60
+              ? s.duration_minutes + "m"
+              : Math.floor(s.duration_minutes / 60) + "h " + (s.duration_minutes % 60) + "m";
+            const date = new Date(s.start_time).toLocaleDateString();
+            const prompt = s.first_prompt || "No prompt";
+            return `<div class="session-row">
+              <div class="session-info">
+                <div class="session-prompt" title="${prompt.replace(/"/g, '&quot;')}">${prompt.replace(/</g, '&lt;')}</div>
+                <div class="session-meta">${s.project} &middot; ${dur} &middot; ${date}</div>
+                <div class="session-bar-wrap"><div class="session-bar-fill" style="width:${pct}%"></div></div>
+              </div>
+              <div class="session-tokens">${fmt(s.total_tokens)}</div>
+            </div>`;
+          }).join("");
         }
       } catch (e) {
-        if (version === refreshVersion) {
-          document.getElementById("meta").textContent = "error fetching data";
-        }
+        container.innerHTML = '<div style="text-align:center;color:#4a4a6a">Error loading data</div>';
       }
     }
 
@@ -409,11 +351,14 @@
         document.getElementById("heading").innerHTML =
           "Token Usage &mdash; " + btn.dataset.label;
         refresh();
+        refreshRanked();
       });
     });
 
     refresh();
+    refreshRanked();
     setInterval(refresh, 30000);
+    setInterval(refreshRanked, 30000);
   </script>
 </body>
 </html>
