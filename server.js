@@ -1,5 +1,5 @@
 import express from "express";
-import { insertEvent, getUsage } from "./db.js";
+import { insertEvent, getUsage, getTopTools } from "./db.js";
 
 const app = express();
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3456;
@@ -22,6 +22,11 @@ app.get("/api/usage", (req, res) => {
   const hours = parseInt(req.query.hours, 10) || 24;
   const usage = getUsage(hours);
   res.json(usage);
+});
+
+app.get("/api/top-tools", (req, res) => {
+  const hours = parseInt(req.query.hours, 10) || 24;
+  res.json(getTopTools(hours));
 });
 
 app.listen(PORT, () => {
