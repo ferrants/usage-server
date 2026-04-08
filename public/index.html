@@ -226,13 +226,20 @@
   <script>
     let selectedHours = 24;
 
+    function escapeHtml(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
     function fmt(n) {
       return Number(n).toLocaleString();
     }
 
     async function refresh() {
       try {
-        const res = await fetch("/api/usage?hours=" + selectedHours);
+        const hours = selectedHours;
+        const res = await fetch("/api/usage?hours=" + hours);
         const data = await res.json();
 
         document.getElementById("total").textContent = fmt(data.total_tokens);
@@ -251,7 +258,7 @@
         document.getElementById("meta").textContent =
           fmt(data.event_count) + " events \u00b7 refreshes every 30s";
 
-        const toolsRes = await fetch("/api/top-tools?hours=" + selectedHours);
+        const toolsRes = await fetch("/api/top-tools?hours=" + hours);
         const tools = await toolsRes.json();
         const list = document.getElementById("top-tools-list");
         if (tools.length === 0) {
@@ -260,7 +267,7 @@
           const maxTokens = tools[0].total_tokens || 1;
           list.innerHTML = tools.map(t => `
             <div class="tool-row">
-              <span class="tool-name">${t.event}</span>
+              <span class="tool-name">${escapeHtml(t.event)}</span>
               <div class="tool-bar-track">
                 <div class="tool-bar-fill" style="width:${((t.total_tokens / maxTokens) * 100).toFixed(1)}%"></div>
               </div>
