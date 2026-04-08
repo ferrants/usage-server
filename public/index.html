@@ -254,6 +254,35 @@
       color: var(--btn-active-text);
       border-color: var(--btn-active-text);
     }
+
+    .time-range {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .time-range button {
+      background: #16213e;
+      color: #8888aa;
+      border: 1px solid transparent;
+      border-radius: 20px;
+      padding: 0.4rem 1.1rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .time-range button:hover {
+      color: #7eb8da;
+    }
+
+    .time-range button.active {
+      background: #0f3460;
+      color: #7eb8da;
+      border-color: #7eb8da;
+    }
   </style>
 </head>
 <body>
@@ -285,6 +314,7 @@
 
   <script>
     let selectedHours = 24;
+    let refreshVersion = 0;
 
     // Theme toggle
     const toggle = document.getElementById("theme-toggle");
@@ -312,14 +342,23 @@
       toggle.title = isLight ? "Switch to dark mode" : "Switch to light mode";
     }
 
+    function escapeHtml(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
     function fmt(n) {
       return Number(n).toLocaleString();
     }
 
     async function refresh() {
+      const hours = selectedHours;
+      const version = ++refreshVersion;
       try {
-        const res = await fetch("/api/usage?hours=" + selectedHours);
+        const res = await fetch("/api/usage?hours=" + hours);
         const data = await res.json();
+        if (version !== refreshVersion) return;
 
         document.getElementById("total").textContent = fmt(data.total_tokens);
 
@@ -337,8 +376,9 @@
         document.getElementById("meta").textContent =
           fmt(data.event_count) + " events \u00b7 refreshes every 30s";
 
-        const toolsRes = await fetch("/api/top-tools?hours=" + selectedHours);
+        const toolsRes = await fetch("/api/top-tools?hours=" + hours);
         const tools = await toolsRes.json();
+        if (version !== refreshVersion) return;
         const list = document.getElementById("top-tools-list");
         if (tools.length === 0) {
           list.innerHTML = '<div style="text-align:center;color:var(--text-faint);font-size:0.85rem;">No tool data yet</div>';
@@ -346,7 +386,7 @@
           const maxTokens = tools[0].total_tokens || 1;
           list.innerHTML = tools.map(t => `
             <div class="tool-row">
-              <span class="tool-name">${t.event}</span>
+              <span class="tool-name">${escapeHtml(t.event)}</span>
               <div class="tool-bar-track">
                 <div class="tool-bar-fill" style="width:${((t.total_tokens / maxTokens) * 100).toFixed(1)}%"></div>
               </div>
@@ -355,7 +395,9 @@
           `).join("");
         }
       } catch (e) {
-        document.getElementById("meta").textContent = "error fetching data";
+        if (version === refreshVersion) {
+          document.getElementById("meta").textContent = "error fetching data";
+        }
       }
     }
 
