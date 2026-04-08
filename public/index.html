@@ -5,16 +5,55 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Token Usage Dashboard</title>
   <style>
+    :root {
+      --bg: #1a1a2e;
+      --text: #e0e0e0;
+      --text-muted: #8888aa;
+      --text-dim: #6a6a8a;
+      --text-faint: #4a4a6a;
+      --total-color: #ffffff;
+      --track-bg: #16213e;
+      --bar-in-bg: #0f3460;
+      --bar-in-text: #7eb8da;
+      --bar-out-bg: #533483;
+      --bar-out-text: #c8a8e9;
+      --btn-bg: #16213e;
+      --btn-active-bg: #0f3460;
+      --btn-active-text: #7eb8da;
+      --gradient-start: #0f3460;
+      --gradient-end: #533483;
+    }
+
+    [data-theme="light"] {
+      --bg: #f0f0f5;
+      --text: #2a2a3a;
+      --text-muted: #666688;
+      --text-dim: #8888a0;
+      --text-faint: #9999b0;
+      --total-color: #1a1a2e;
+      --track-bg: #d8d8e8;
+      --bar-in-bg: #4a7fbf;
+      --bar-in-text: #ffffff;
+      --bar-out-bg: #8b5fbf;
+      --bar-out-text: #ffffff;
+      --btn-bg: #d8d8e8;
+      --btn-active-bg: #4a7fbf;
+      --btn-active-text: #ffffff;
+      --gradient-start: #4a7fbf;
+      --gradient-end: #8b5fbf;
+    }
+
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      background: #1a1a2e;
-      color: #e0e0e0;
+      background: var(--bg);
+      color: var(--text);
       font-family: "SF Mono", "Fira Code", "Cascadia Code", monospace;
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
+      transition: background 0.3s ease, color 0.3s ease;
     }
 
     .dashboard {
@@ -24,10 +63,30 @@
       padding: 2rem;
     }
 
+    .theme-toggle {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      background: var(--btn-bg);
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      border-radius: 20px;
+      padding: 0.4rem 0.8rem;
+      font-family: inherit;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      line-height: 1;
+    }
+
+    .theme-toggle:hover {
+      color: var(--btn-active-text);
+    }
+
     h1 {
       font-size: 1.4rem;
       font-weight: 400;
-      color: #8888aa;
+      color: var(--text-muted);
       margin-bottom: 2rem;
       letter-spacing: 0.05em;
     }
@@ -35,21 +94,21 @@
     .total {
       font-size: 5rem;
       font-weight: 700;
-      color: #ffffff;
+      color: var(--total-color);
       margin-bottom: 0.25rem;
       line-height: 1;
     }
 
     .total-label {
       font-size: 0.9rem;
-      color: #6a6a8a;
+      color: var(--text-dim);
       margin-bottom: 2.5rem;
     }
 
     .bar-container {
       width: 100%;
       height: 48px;
-      background: #16213e;
+      background: var(--track-bg);
       border-radius: 8px;
       overflow: hidden;
       display: flex;
@@ -57,25 +116,25 @@
     }
 
     .bar-in {
-      background: #0f3460;
+      background: var(--bar-in-bg);
       height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 0.8rem;
-      color: #7eb8da;
+      color: var(--bar-in-text);
       transition: width 0.6s ease;
       min-width: 60px;
     }
 
     .bar-out {
-      background: #533483;
+      background: var(--bar-out-bg);
       height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 0.8rem;
-      color: #c8a8e9;
+      color: var(--bar-out-text);
       transition: width 0.6s ease;
       min-width: 60px;
     }
@@ -85,7 +144,7 @@
       justify-content: center;
       gap: 2rem;
       font-size: 0.85rem;
-      color: #8888aa;
+      color: var(--text-muted);
     }
 
     .legend span {
@@ -96,14 +155,14 @@
 
     .dot-in {
       width: 10px; height: 10px;
-      background: #0f3460;
+      background: var(--bar-in-bg);
       border-radius: 50%;
       display: inline-block;
     }
 
     .dot-out {
       width: 10px; height: 10px;
-      background: #533483;
+      background: var(--bar-out-bg);
       border-radius: 50%;
       display: inline-block;
     }
@@ -116,7 +175,7 @@
     .top-tools h2 {
       font-size: 1.1rem;
       font-weight: 400;
-      color: #8888aa;
+      color: var(--text-muted);
       letter-spacing: 0.05em;
       margin-bottom: 1rem;
       text-align: center;
@@ -132,7 +191,7 @@
     .tool-name {
       width: 80px;
       font-size: 0.85rem;
-      color: #8888aa;
+      color: var(--text-muted);
       text-align: right;
       flex-shrink: 0;
     }
@@ -140,14 +199,14 @@
     .tool-bar-track {
       flex: 1;
       height: 24px;
-      background: #16213e;
+      background: var(--track-bg);
       border-radius: 4px;
       overflow: hidden;
     }
 
     .tool-bar-fill {
       height: 100%;
-      background: linear-gradient(90deg, #0f3460, #533483);
+      background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
       border-radius: 4px;
       transition: width 0.6s ease;
       min-width: 2px;
@@ -156,7 +215,7 @@
     .tool-tokens {
       width: 100px;
       font-size: 0.85rem;
-      color: #e0e0e0;
+      color: var(--text);
       text-align: right;
       flex-shrink: 0;
     }
@@ -164,7 +223,7 @@
     .meta {
       margin-top: 2.5rem;
       font-size: 0.8rem;
-      color: #4a4a6a;
+      color: var(--text-faint);
     }
 
     .time-range {
@@ -175,8 +234,8 @@
     }
 
     .time-range button {
-      background: #16213e;
-      color: #8888aa;
+      background: var(--btn-bg);
+      color: var(--text-muted);
       border: 1px solid transparent;
       border-radius: 20px;
       padding: 0.4rem 1.1rem;
@@ -187,17 +246,18 @@
     }
 
     .time-range button:hover {
-      color: #7eb8da;
+      color: var(--btn-active-text);
     }
 
     .time-range button.active {
-      background: #0f3460;
-      color: #7eb8da;
-      border-color: #7eb8da;
+      background: var(--btn-active-bg);
+      color: var(--btn-active-text);
+      border-color: var(--btn-active-text);
     }
   </style>
 </head>
 <body>
+  <button class="theme-toggle" id="theme-toggle" title="Toggle theme">&#9790;</button>
   <div class="dashboard">
     <div class="time-range">
       <button data-hours="1" data-label="Last 1 Hour">1h</button>
@@ -206,11 +266,11 @@
       <button data-hours="168" data-label="Last 7 Days">7d</button>
     </div>
     <h1 id="heading">Token Usage &mdash; Last 24 Hours</h1>
-    <div class="total" id="total">—</div>
+    <div class="total" id="total">&mdash;</div>
     <div class="total-label">total tokens</div>
     <div class="bar-container">
-      <div class="bar-in" id="bar-in" style="width:50%">—</div>
-      <div class="bar-out" id="bar-out" style="width:50%">—</div>
+      <div class="bar-in" id="bar-in" style="width:50%">&mdash;</div>
+      <div class="bar-out" id="bar-out" style="width:50%">&mdash;</div>
     </div>
     <div class="legend">
       <span><span class="dot-in"></span> tokens in</span>
@@ -225,6 +285,32 @@
 
   <script>
     let selectedHours = 24;
+
+    // Theme toggle
+    const toggle = document.getElementById("theme-toggle");
+    const saved = localStorage.getItem("theme");
+    if (saved) {
+      document.documentElement.setAttribute("data-theme", saved);
+    }
+    updateToggleIcon();
+
+    toggle.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      const next = current === "light" ? "dark" : "light";
+      if (next === "dark") {
+        document.documentElement.removeAttribute("data-theme");
+      } else {
+        document.documentElement.setAttribute("data-theme", next);
+      }
+      localStorage.setItem("theme", next);
+      updateToggleIcon();
+    });
+
+    function updateToggleIcon() {
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      toggle.innerHTML = isLight ? "&#9728;" : "&#9790;";
+      toggle.title = isLight ? "Switch to dark mode" : "Switch to light mode";
+    }
 
     function fmt(n) {
       return Number(n).toLocaleString();
@@ -255,7 +341,7 @@
         const tools = await toolsRes.json();
         const list = document.getElementById("top-tools-list");
         if (tools.length === 0) {
-          list.innerHTML = '<div style="text-align:center;color:#4a4a6a;font-size:0.85rem;">No tool data yet</div>';
+          list.innerHTML = '<div style="text-align:center;color:var(--text-faint);font-size:0.85rem;">No tool data yet</div>';
         } else {
           const maxTokens = tools[0].total_tokens || 1;
           list.innerHTML = tools.map(t => `
