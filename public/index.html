@@ -242,8 +242,8 @@
         const hours = selectedHours;
         const version = ++refreshVersion;
         const res = await fetch("/api/usage?hours=" + hours);
-        if (version !== refreshVersion) return;
         const data = await res.json();
+        if (version !== refreshVersion) return;
 
         document.getElementById("total").textContent = fmt(data.total_tokens);
 
@@ -262,8 +262,8 @@
           fmt(data.event_count) + " events \u00b7 refreshes every 30s";
 
         const toolsRes = await fetch("/api/top-tools?hours=" + hours);
-        if (version !== refreshVersion) return;
         const tools = await toolsRes.json();
+        if (version !== refreshVersion) return;
         const list = document.getElementById("top-tools-list");
         if (tools.length === 0) {
           list.innerHTML = '<div style="text-align:center;color:#4a4a6a;font-size:0.85rem;">No tool data yet</div>';
